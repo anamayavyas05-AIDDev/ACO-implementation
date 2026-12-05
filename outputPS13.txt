@@ -1,0 +1,264 @@
+==============================================================================
+PS13 - Smart Hospital Emergency Response Route Optimization Using ACO
+Input file : inputPS13.txt
+==============================================================================
+Test cases found: 8
+
+==============================================================================
+TEST CASE 1  (starts at input line 15)
+==============================================================================
+Hospital departments:
+  0: Emergency Department
+  1: Diagnostic Laboratory
+  2: Pharmacy
+  3: Intensive Care Unit
+  4: Operation Theatre
+  5: General Ward
+Corridors       : 9 (undirected)
+Source          : 0 (Emergency Department)
+Destination     : 5 (General Ward)
+Random seed     : 42
+
+OPTIMAL REFERENCE RESULT
+14 minutes
+Path: 0 → 1 → 2 → 3 → 4 → 5
+Total Travel Time: 4 + 2 + 3 + 2 + 3 = 14 minutes
+Algorithm: Dijkstra's algorithm (reference optimum)
+Equally short paths found: 3
+  - 0 → 1 → 3 → 4 → 5
+  - 0 → 2 → 3 → 4 → 5
+  - 0 → 1 → 2 → 3 → 4 → 5
+------------------------------------------------------------------------------
+ACO RESULT - SCENARIO 1
+Parameters      : ants=10, iterations=100, initial pheromone=1.0, Q=100, alpha=1.0, beta=2.0, rho=0.5
+Best travel time: 14 minutes
+Path            : 0 → 1 → 2 → 3 → 4 → 5
+                  (Emergency Department → Diagnostic Laboratory → Pharmacy → Intensive Care Unit → Operation Theatre → General Ward)
+Reaches optimum : YES (Dijkstra optimum = 14 minutes)
+Best found at   : iteration 1
+Colony stable   : from iteration 1 (>= 80% of ants on a best route)
+Final iteration : 10/10 ants used a best route
+Dead-end ants   : 0 of 1000 ant walks
+Best-so-far     : it1=14, it2=14, it3=14, it5=14, it10=14, it20=14, it50=14, it100=14
+------------------------------------------------------------------------------
+ACO RESULT - SCENARIO 2
+Parameters      : ants=10, iterations=100, initial pheromone=1.0, Q=100, alpha=2.5, beta=1.0, rho=0.3
+Best travel time: 14 minutes
+Path            : 0 → 1 → 2 → 3 → 4 → 5
+                  (Emergency Department → Diagnostic Laboratory → Pharmacy → Intensive Care Unit → Operation Theatre → General Ward)
+Reaches optimum : YES (Dijkstra optimum = 14 minutes)
+Best found at   : iteration 1
+Colony stable   : from iteration 2 (>= 80% of ants on a best route)
+Final iteration : 10/10 ants used a best route
+Dead-end ants   : 2 of 1000 ant walks
+Best-so-far     : it1=14, it2=14, it3=14, it5=14, it10=14, it20=14, it50=14, it100=14
+------------------------------------------------------------------------------
+PERFORMANCE COMPARISON
+Method                 Best time  Optimal  Found at  Stable  Dead ends
+Dijkstra                      14      yes         -       -          -
+ACO Scenario 1                14      yes         1       1     0/1000
+ACO Scenario 2                14      yes         1       2     2/1000
+
+Robustness over 30 independent runs per scenario (different seeds):
+Method                 Optimal runs  Mean found Worst found Mean stable  Mean best
+ACO Scenario 1            30/30             1.0           1         2.5         14
+ACO Scenario 2            29/30             1.0           2         2.7      14.07
+  (Mean/Worst found: iteration at which the optimum was first found, over the runs that found it;
+   Mean stable: iteration from which >= 80% of ants stayed on the colony's best route.)
+
+Observations:
+  * Scenario 1 reached the optimal travel time of 14 minutes on the same path as Dijkstra.
+  * Scenario 2 reached the optimal travel time of 14 minutes on the same path as Dijkstra.
+  * Scenario 1 was better on reliability - runs reaching the optimum out of 30 (Scenario 1: 30, Scenario 2: 29).
+  * Both scenarios were about equal on mean iteration at which the optimum was found (Scenario 1: 1.0, Scenario 2: 1.0).
+  * Scenario 1 was better on mean iteration at which the colony settled on one route (Scenario 1: 2.5, Scenario 2: 2.7).
+  * Scenario 1 was better on mean best travel time over all runs (Scenario 1: 14.00, Scenario 2: 14.07).
+
+==============================================================================
+TEST CASE 2  (starts at input line 38)
+==============================================================================
+Hospital departments:
+  0: Emergency Department
+  1: Diagnostic Laboratory
+  2: Pharmacy
+  3: Intensive Care Unit (ICU)
+  4: Operation Theatre
+  5: General Ward
+  6: Radiology Department
+Corridors       : 12 (undirected)
+Source          : 0 (Emergency Department)
+Destination     : 6 (Radiology Department)
+Random seed     : 42
+
+OPTIMAL REFERENCE RESULT
+16 minutes
+Path: 0 → 1 → 2 → 3 → 4 → 6
+Total Travel Time: 3 + 2 + 4 + 3 + 4 = 16 minutes
+Algorithm: Dijkstra's algorithm (reference optimum)
+Equally short paths found: 2
+  - 0 → 1 → 3 → 4 → 6
+  - 0 → 1 → 2 → 3 → 4 → 6
+------------------------------------------------------------------------------
+ACO RESULT - SCENARIO 1
+Parameters      : ants=10, iterations=100, initial pheromone=1.0, Q=100, alpha=1.0, beta=2.0, rho=0.5
+Best travel time: 17 minutes
+Path            : 0 → 1 → 2 → 3 → 4 → 5 → 6
+                  (Emergency Department → Diagnostic Laboratory → Pharmacy → Intensive Care Unit (ICU) → Operation Theatre → General Ward → Radiology Department)
+Reaches optimum : NO (Dijkstra optimum = 16 minutes, gap = 1 minute)
+Best found at   : iteration 1
+Colony stable   : from iteration 3 (>= 80% of ants on a best route)
+Final iteration : 10/10 ants used a best route
+Dead-end ants   : 0 of 1000 ant walks
+Best-so-far     : it1=17, it2=17, it3=17, it5=17, it10=17, it20=17, it50=17, it100=17
+------------------------------------------------------------------------------
+ACO RESULT - SCENARIO 2
+Parameters      : ants=10, iterations=100, initial pheromone=1.0, Q=100, alpha=2.5, beta=1.0, rho=0.3
+Best travel time: 16 minutes
+Path            : 0 → 1 → 2 → 3 → 4 → 6
+                  (Emergency Department → Diagnostic Laboratory → Pharmacy → Intensive Care Unit (ICU) → Operation Theatre → Radiology Department)
+Reaches optimum : YES (Dijkstra optimum = 16 minutes)
+Best found at   : iteration 1
+Colony stable   : not reached within the run
+Final iteration : 0/10 ants used a best route
+Dead-end ants   : 1 of 1000 ant walks
+Best-so-far     : it1=16, it2=16, it3=16, it5=16, it10=16, it20=16, it50=16, it100=16
+------------------------------------------------------------------------------
+PERFORMANCE COMPARISON
+Method                 Best time  Optimal  Found at  Stable  Dead ends
+Dijkstra                      16      yes         -       -          -
+ACO Scenario 1                17       no         1       3     0/1000
+ACO Scenario 2                16      yes         1       -     1/1000
+
+Robustness over 30 independent runs per scenario (different seeds):
+Method                 Optimal runs  Mean found Worst found Mean stable  Mean best
+ACO Scenario 1            22/30             1.6           7         1.9      16.27
+ACO Scenario 2            24/30             1.1           2         2.6       16.2
+  (Mean/Worst found: iteration at which the optimum was first found, over the runs that found it;
+   Mean stable: iteration from which >= 80% of ants stayed on the colony's best route.)
+
+Observations:
+  * Scenario 1 stopped at 17 minutes, 1 minute above the optimum (premature convergence on a sub-optimal route).
+  * Scenario 2 reached the optimal travel time of 16 minutes on the same path as Dijkstra.
+  * Scenario 2 was better on reliability - runs reaching the optimum out of 30 (Scenario 1: 22, Scenario 2: 24).
+  * Scenario 2 was better on mean iteration at which the optimum was found (Scenario 1: 1.6, Scenario 2: 1.1).
+  * Scenario 1 was better on mean iteration at which the colony settled on one route (Scenario 1: 1.9, Scenario 2: 2.6).
+  * Scenario 2 was better on mean best travel time over all runs (Scenario 1: 16.27, Scenario 2: 16.20).
+
+==============================================================================
+TEST CASE 3  (starts at input line 67)
+==============================================================================
+Hospital departments:
+  0: Emergency Department
+  1: Diagnostic Laboratory
+  2: Pharmacy
+  3: Intensive Care Unit
+  4: Operation Theatre
+  5: General Ward
+  6: Blood Bank
+  7: Mortuary
+Corridors       : 9 (undirected)
+Source          : 0 (Emergency Department)
+Destination     : 5 (General Ward)
+Random seed     : 42
+
+OPTIMAL REFERENCE RESULT
+12 minutes
+Path: 0 → 1 → 2 → 3 → 4 → 5
+Total Travel Time: 2 + 3 + 2 + 4 + 1 = 12 minutes
+Algorithm: Dijkstra's algorithm (reference optimum)
+Equally short paths found: 1
+  - 0 → 1 → 2 → 3 → 4 → 5
+------------------------------------------------------------------------------
+ACO RESULT - SCENARIO 1
+Parameters      : ants=10, iterations=100, initial pheromone=1.0, Q=100, alpha=1.0, beta=2.0, rho=0.5
+Best travel time: 12 minutes
+Path            : 0 → 1 → 2 → 3 → 4 → 5
+                  (Emergency Department → Diagnostic Laboratory → Pharmacy → Intensive Care Unit → Operation Theatre → General Ward)
+Reaches optimum : YES (Dijkstra optimum = 12 minutes)
+Best found at   : iteration 1
+Colony stable   : from iteration 3 (>= 80% of ants on a best route)
+Final iteration : 10/10 ants used a best route
+Dead-end ants   : 7 of 1000 ant walks
+Best-so-far     : it1=12, it2=12, it3=12, it5=12, it10=12, it20=12, it50=12, it100=12
+------------------------------------------------------------------------------
+ACO RESULT - SCENARIO 2
+Parameters      : ants=10, iterations=100, initial pheromone=1.0, Q=100, alpha=2.5, beta=1.0, rho=0.3
+Best travel time: 12 minutes
+Path            : 0 → 1 → 2 → 3 → 4 → 5
+                  (Emergency Department → Diagnostic Laboratory → Pharmacy → Intensive Care Unit → Operation Theatre → General Ward)
+Reaches optimum : YES (Dijkstra optimum = 12 minutes)
+Best found at   : iteration 1
+Colony stable   : from iteration 3 (>= 80% of ants on a best route)
+Final iteration : 10/10 ants used a best route
+Dead-end ants   : 4 of 1000 ant walks
+Best-so-far     : it1=12, it2=12, it3=12, it5=12, it10=12, it20=12, it50=12, it100=12
+------------------------------------------------------------------------------
+PERFORMANCE COMPARISON
+Method                 Best time  Optimal  Found at  Stable  Dead ends
+Dijkstra                      12      yes         -       -          -
+ACO Scenario 1                12      yes         1       3     7/1000
+ACO Scenario 2                12      yes         1       3     4/1000
+
+Robustness over 30 independent runs per scenario (different seeds):
+Method                 Optimal runs  Mean found Worst found Mean stable  Mean best
+ACO Scenario 1            30/30             1.1           2         2.5         12
+ACO Scenario 2            28/30             1.0           2         2.4      12.27
+  (Mean/Worst found: iteration at which the optimum was first found, over the runs that found it;
+   Mean stable: iteration from which >= 80% of ants stayed on the colony's best route.)
+
+Observations:
+  * Scenario 1 reached the optimal travel time of 12 minutes on the same path as Dijkstra.
+  * Scenario 2 reached the optimal travel time of 12 minutes on the same path as Dijkstra.
+  * Scenario 1 was better on reliability - runs reaching the optimum out of 30 (Scenario 1: 30, Scenario 2: 28).
+  * Scenario 2 was better on mean iteration at which the optimum was found (Scenario 1: 1.1, Scenario 2: 1.0).
+  * Scenario 2 was better on mean iteration at which the colony settled on one route (Scenario 1: 2.5, Scenario 2: 2.4).
+  * Scenario 1 was better on mean best travel time over all runs (Scenario 1: 12.00, Scenario 2: 12.27).
+
+==============================================================================
+TEST CASE 4  (starts at input line 92)
+==============================================================================
+Hospital departments:
+  0: Emergency Department
+  1: Diagnostic Laboratory
+  2: Pharmacy
+  3: Isolation Ward
+  4: Quarantine Unit
+Corridors       : 3 (undirected)
+Source          : 0 (Emergency Department)
+Destination     : 4 (Quarantine Unit)
+Random seed     : 42
+
+ERROR (disconnected source-destination pair):
+  department 4 (Quarantine Unit) cannot be reached from department 0 (Emergency Department) - the graph is disconnected between them, so neither Dijkstra nor ACO can find a route
+
+==============================================================================
+TEST CASE 5  (starts at input line 108)
+==============================================================================
+ERROR (invalid graph data) - test case skipped:
+  * line 116: corridor 1-2 has travel time 0; travel times must be positive (> 0)
+  * line 117: corridor 2-3 has travel time -3; travel times must be positive (> 0)
+
+==============================================================================
+TEST CASE 6  (starts at input line 124)
+==============================================================================
+ERROR (invalid graph data) - test case skipped:
+  * line 128: invalid node identifier 'X' (node ids must be non-negative integers)
+  * line 131: corridor 1-9 uses undeclared node id(s) 9
+  * line 132: invalid node identifier(s) A in corridor '0-A, 2'
+
+==============================================================================
+TEST CASE 7  (starts at input line 138)
+==============================================================================
+ERROR (malformed graph input) - test case skipped:
+  * line 144: malformed corridor '0-1' (expected 'u-v, travel_time')
+  * line 145: travel time 'fast' is not a number
+  * line 147: corridor 0-2 duplicates the corridor on line 146 (the graph is undirected)
+
+==============================================================================
+TEST CASE 8  (starts at input line 153)
+==============================================================================
+ERROR (invalid graph data) - test case skipped:
+  * destination node 10 does not exist (valid ids: 0, 1, 2)
+
+==============================================================================
+END OF REPORT
