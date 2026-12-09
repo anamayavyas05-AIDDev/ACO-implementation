@@ -118,6 +118,11 @@ def parse_node_id(token, line_no):
 
 SEED_LINE = re.compile(r"^SEED\s*[:=]?\s*-?\d+$", re.IGNORECASE)
 
+# Column-heading rows of the table layout used in the problem statement:
+# they sit under a section header and carry no data, so they are skipped.
+COLUMN_HEADINGS = re.compile(
+    r"^(NODE\s+DEPARTMENT|EDGE\s+TRAVEL\s*TIME)(\s*\(.*\))?$", re.IGNORECASE)
+
 
 def find_seed(lines):
     """Return the integer from an optional 'SEED: <n>' line, else None."""
@@ -181,6 +186,8 @@ def parse_test_case(block_lines):
             section = "edges"
             continue
         if header == "END":              # optional end-of-test-case marker
+            continue
+        if COLUMN_HEADINGS.match(text):  # "Node  Department" / "Edge  Travel time"
             continue
 
         # ---- optional default source / destination ----------------------
