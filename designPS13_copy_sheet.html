@@ -13,6 +13,14 @@
   ul { margin: 0 0 1mm 0; padding-left: 5mm; }
   li { margin: 0.6mm 0; }
   table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 2mm; font-size: 10.8pt; }
+  sup, sub { line-height: 0; font-size: 70%; }
+  .ss { display: inline-flex; flex-direction: column; justify-content: center; height: 0; overflow: visible; vertical-align: middle; font-size: 66%; margin-left: 0.2mm; text-align: left; }
+  .ss > span { line-height: 1.02; flex: none; }
+  .eq2 { display: flex; align-items: center; gap: 2.5mm; margin: 1.5mm 0 1.5mm 8mm; }
+  .frac { display: inline-flex; flex-direction: column; text-align: center; }
+  .frac > span { padding: 0.6mm 3mm 1.1mm; white-space: nowrap; }
+  .frac > span:first-child { border-bottom: 1.3px solid #111; }
+  .sum { font-size: 125%; font-style: normal; }
   th, td { border: 1px solid #222; padding: 1.1mm 1.8mm; vertical-align: top; text-align: left; }
   th { background: #eee; }
   .f { font-family: "Times New Roman", serif; font-style: italic; font-size: 12.2pt; }
@@ -29,10 +37,10 @@
 
 <h2>1. Problem modelling</h2>
 <ul>
-  <li>Hospital = <b>undirected weighted graph G = (V, E)</b>. Node = department, edge = corridor, weight w(u,v) = travel time in minutes (always &gt; 0).</li>
+  <li>Hospital = <b>undirected weighted graph G = (V, E)</b>. Node = department, edge = corridor, weight w<sub>ij</sub> = travel time of corridor i–j in minutes (always &gt; 0).</li>
   <li>Goal: a path from source s to destination d with <b>minimum total travel time</b>, no department repeated. s and d are entered at run time.</li>
   <li>Data structures: adjacency dictionary <i>adj[u][v] = w</i> (both directions); pheromone dictionary keyed by the undirected edge (min(u,v), max(u,v)); min-heap (priority queue) for Dijkstra.</li>
-  <li>Heuristic desirability: <span class="f">η(u,v) = 1 / w(u,v)</span>.</li>
+  <li>Heuristic desirability: <span class="f">η<sub>ij</sub> = 1 / w<sub>ij</sub></span>, where w<sub>ij</sub> = travel time of corridor i–j.</li>
 </ul>
 
 <p class="tag" style="margin:1mm 0 0">Test case 1 graph (draw this by hand; bold = optimal path, 14 min):</p>
@@ -88,7 +96,7 @@
 <table>
   <tr><th style="width:24%">Element</th><th>Hospital emergency navigation agent</th></tr>
   <tr><td><b>Performance measure</b></td><td>Minimum total travel time; route valid (reaches d, no repeated department, only real corridors); closeness to the Dijkstra optimum; iterations to converge; no crash on bad input</td></tr>
-  <tr><td><b>Environment</b></td><td>Hospital layout: departments, corridors, times, source, destination. Fully observable, deterministic, static, discrete; one decision maker (the colony); the agent's own search is stochastic</td></tr>
+  <tr><td><b>Environment</b></td><td>Hospital layout: departments, corridors, times, source, destination. Fully observable, deterministic, sequential, static, discrete, single agent (the colony); the agent's own search is stochastic</td></tr>
   <tr><td><b>Actuators</b></td><td>Move an ant to a neighbouring department; deposit and evaporate pheromone; report the chosen route and time (screen and output file)</td></tr>
   <tr><td><b>Sensors</b></td><td>Input-file reader; run-time source/destination entry; at each step: current node, unvisited neighbours, corridor time and pheromone on each outgoing corridor</td></tr>
 </table>
@@ -99,14 +107,14 @@
 <div class="page">
 <h2 style="margin-top:0">3. ACO design (Ant System)</h2>
 <ul>
-  <li><b>Initialise:</b> τ = τ₀ = 1.0 on every corridor; η = 1/w.</li>
-  <li><b>Each ant, each iteration:</b> start at s and mark it visited → allowed set = unvisited neighbours of the current node i → pick next node j with probability<br>
-    <span class="f" style="display:block;margin:1mm 0 1mm 8mm">p(i,j) = [τ(i,j)<sup>α</sup> · η(i,j)<sup>β</sup>] / Σ<sub>k allowed</sub> [τ(i,k)<sup>α</sup> · η(i,k)<sup>β</sup>]</span>
-    → stop when j = d (success) or when the allowed set is empty (<b>dead end</b>: ant discarded).</li>
-  <li><b>Pheromone update (end of iteration):</b> evaporation on all edges <span class="f">τ ← (1 − ρ)·τ</span>; every successful ant k then adds <span class="f">Q / L<sub>k</sub></span> on each edge of its path (L<sub>k</sub> = its total travel time). Dead-end ants deposit nothing.</li>
+  <li><b>Initialise:</b> <span class="f">τ<sub>ij</sub> = τ<sub>0</sub> = 1.0</span> on every corridor; <span class="f">η<sub>ij</sub> = 1 / w<sub>ij</sub></span>.</li>
+  <li><b>Each ant, each iteration:</b> ant k starts at s and records it in <span class="f">visit<sub>k</sub></span> → from node i it picks the next node j with the next node transition probability
+    <span class="eq2"><span class="f">NTP<sub>ij</sub> &nbsp;=</span> <span class="frac f"><span>τ<span class="ss"><span>α</span><span>ij</span></span> · η<span class="ss"><span>β</span><span>ij</span></span></span><span><span class="sum">Σ</span><sub>h ∉ visit<sub>k</sub></sub> &nbsp;τ<span class="ss"><span>α</span><span>ih</span></span> · η<span class="ss"><span>β</span><span>ih</span></span></span></span></span>
+    → stop when j = d (success) or when no unvisited neighbour is left (<b>dead end</b>: ant discarded).</li>
+  <li><b>Pheromone update (end of iteration):</b> <span class="f">τ<span class="ss"><span>new</span><span>ij</span></span> = (1 − ρ) · τ<span class="ss"><span>old</span><span>ij</span></span> + <span class="sum">Σ</span><sub>k</sub> Δτ<span class="ss"><span>k</span><span>ij</span></span></span>, with <span class="f">Δτ<span class="ss"><span>k</span><span>ij</span></span> = Q / f<sub>k</sub></span> if ant k passes i and j, otherwise 0 (<span class="f">f<sub>k</sub></span> = route cost of ant k). Dead-end ants deposit nothing.</li>
   <li><b>Tracking:</b> best path so far and the iteration it was first found; mean ant travel time per iteration; most-followed path (colony converged = iteration after which it stops changing).</li>
   <li><b>Reference:</b> Dijkstra with a min-heap gives the true optimum; ties broken by node order (repeatable). All equally short paths are listed.</li>
-  <li><b>Complexity:</b> ACO O(I · m · E) for I iterations, m ants (+ O(E) evaporation per iteration). Dijkstra O((V + E) log V).</li>
+  <li><b>Complexity:</b> ACO O(I · N · E) for I iterations, N ants (+ O(E) evaporation per iteration). Dijkstra O((V + E) log V).</li>
   <li><b>Reproducibility:</b> fixed seed 42 for the main run; reliability study uses seeds 0–199.</li>
 </ul>
 
@@ -135,7 +143,7 @@
 <!-- ================= PAGE 3 ================= -->
 <div class="page">
 <h2 style="margin-top:0">4. Results and comparison with Dijkstra</h2>
-<p style="margin:0 0 1mm">10 ants, 100 iterations, τ₀ = 1, Q = 100. <b>S1:</b> α = 1, β = 2, ρ = 0.5. <b>S2:</b> α = 2.5, β = 1, ρ = 0.3.</p>
+<p style="margin:0 0 1mm">N = 10 ants, 100 iterations, τ₀ = 1, Q = 100. <b>S1:</b> α = 1, β = 2, ρ = 0.5. <b>S2:</b> α = 2.5, β = 1, ρ = 0.3.</p>
 
 <p style="margin:2mm 0 0"><b>(a) Submitted run (seed 42, from outputPS13.txt)</b></p>
 <table>
@@ -161,7 +169,7 @@
 <h2>Analysis</h2>
 <ul>
   <li><b>Minimum travel time:</b> Dijkstra always gives the optimum (14, 16, 12). ACO matched it in the submitted run, but on TC2 only about 80% of runs (163 and 160 of 200). ACO gives no optimality guarantee.</li>
-  <li><b>Convergence speed:</b> best path found in iteration 1–2. Q = 100 is large against τ₀ = 1 (one ant adds Q/L ≈ 6–7 per edge), so the first paths dominate at once and the colony locks in within 2–3 iterations; the other ~95 iterations add nothing (premature convergence).</li>
+  <li><b>Convergence speed:</b> best path found in iteration 1–2. Q = 100 is large against τ₀ = 1 (one ant adds <span class="f">Q / f<sub>k</sub></span> ≈ 6–7 per edge), so the first paths dominate at once and the colony locks in within 2–3 iterations; the other ~95 iterations add nothing (premature convergence).</li>
 </ul>
 <div class="note">page 3 / 4</div>
 </div>
@@ -178,11 +186,11 @@
 </ul>
 
 <h2>5. Alternate model and performance implications</h2>
-<p style="margin:0 0 1mm"><b>State-space search with A*.</b> State = current department; action = walk along a corridor; step cost = travel time; goal test = state is the destination. Heuristic h(n) = straight-line distance ÷ maximum walking speed (admissible; needs floor-plan coordinates). With h = 0 it becomes uniform-cost search = Dijkstra.</p>
+<p style="margin:0 0 1mm"><b>State-space search with A*.</b> State = current department; action = walk along a corridor; step cost = travel time; goal test = state is the destination. A* expands the node with the lowest f(n) = g(n) + h(n). h(n) = straight-line distance ÷ maximum walking speed (admissible; needs floor-plan coordinates). With h(n) = 0 it becomes Uniform Cost Search (Dijkstra).</p>
 <table>
   <tr><th style="width:22%">Aspect</th><th>ACO (chosen)</th><th>A* state-space search</th></tr>
   <tr><td>Optimality</td><td>not guaranteed; can stagnate</td><td>guaranteed (admissible h)</td></tr>
-  <tr><td>Time</td><td>O(I·m·E): 1000 ant walks here</td><td>O((V+E) log V) worst case, usually fewer expansions</td></tr>
+  <tr><td>Time</td><td>O(I·N·E): 1000 ant walks here</td><td>O((V+E) log V) worst case, usually fewer expansions</td></tr>
   <tr><td>Memory</td><td>O(E) pheromone table</td><td>O(V) open / closed lists</td></tr>
   <tr><td>Repeatable</td><td>stochastic (seed needed)</td><td>deterministic</td></tr>
   <tr><td>Corridor times change or a corridor is blocked</td><td>adapts through evaporation and new deposits</td><td>must re-run the search</td></tr>

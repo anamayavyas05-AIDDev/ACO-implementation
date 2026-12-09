@@ -10,7 +10,7 @@ Group: G___ · Course: AIMLCZG557 · Limit: 4 handwritten pages
 
 ## 1. Problem and model (≈ ¼ page)
 
-- Hospital = undirected weighted graph G(V, E). Node = department, edge = corridor, weight w(i, j) = travel time in minutes (> 0).
+- Hospital = undirected weighted graph G(V, E). Node = department, edge = corridor, weight w_ij = travel time of corridor i–j in minutes (> 0).
 - Goal: a path from source s to destination d with minimum total travel time. s and d are entered at run time.
 - Data structures:
   - adjacency dictionary `adj[u][v] = w` (fast neighbour lookup, sparse graph)
@@ -23,26 +23,26 @@ Group: G___ · Course: AIMLCZG557 · Limit: 4 handwritten pages
 | Element | Description |
 |---|---|
 | **Performance measure** | Total travel time of the route (minimise); whether the route is valid (reaches d, no repeated department); closeness to the Dijkstra optimum; iterations needed to converge; no crash on bad input |
-| **Environment** | Hospital layout: departments, corridors, travel times, source and destination. Fully observable, static, discrete, single agent (the colony acts as one decision maker), sequential; the agent's own search is stochastic |
+| **Environment** | Hospital layout: departments, corridors, travel times, source and destination. Fully observable, deterministic, sequential, static, discrete, single agent (the colony acts as one decision maker); the agent's own search is stochastic |
 | **Actuators** | Moving an ant to a neighbouring department; depositing pheromone on corridors; evaporating pheromone; reporting the chosen route to staff (screen and output file) |
 | **Sensors** | Input file reader (departments, corridors, times); run-time source/destination entry; current node, unvisited neighbours, corridor travel time and pheromone level on each outgoing corridor |
 
 ## 3. ACO design (≈ 1 page)
 
-**Initialisation:** every edge gets pheromone τ₀ = 1.0. Heuristic η(i, j) = 1 / w(i, j).
+**Initialisation:** every edge gets pheromone τ_ij = τ₀ = 1.0. Heuristic η_ij = 1 / w_ij (1 / cost of link (i, j)).
 
 **Path construction (each ant, each iteration):**
-1. Start at s, mark it visited.
-2. From node i, the allowed set is the unvisited neighbours of i.
-3. Choose next node j with probability
+1. Ant k starts at s and records it in visit_k (its visited-nodes table).
+2. From node i, the candidates are the neighbours h of i with h ∉ visit_k.
+3. Choose next node j with the next node transition probability
 
-   p(i, j) = [τ(i, j)^α · η(i, j)^β] / Σ over allowed k of [τ(i, k)^α · η(i, k)^β]
+   NTP_ij = [τ_ij^α · η_ij^β] / Σ over h ∉ visit_k of [τ_ih^α · η_ih^β]
 
-4. Stop when j = d (success) or when the allowed set is empty (dead end).
+4. Stop when j = d (success) or when no unvisited neighbour is left (dead end).
 
 **Pheromone update (end of each iteration):**
-- Evaporation on all edges: τ ← (1 − ρ) · τ
-- Deposit by each successful ant k on every edge of its path: τ ← τ + Q / L_k, where L_k is its total travel time
+- Evaporation and reinforcement together: τ_ij(new) = (1 − ρ) · τ_ij(old) + Σ over ants k of Δτ_ij^k
+- Δτ_ij^k = Q / f_k if ant k passes i and j, otherwise 0, where f_k is the route cost (total travel time) of ant k
 - Dead-end ants deposit nothing, so dead-end corridors fade away.
 
 **Tracking:** best path so far, iteration where it was first found, mean ant travel time per iteration, and the path most ants follow (colony convergence = iteration after which this path stops changing).
@@ -63,11 +63,11 @@ Group: G___ · Course: AIMLCZG557 · Limit: 4 handwritten pages
 
 One bad test case does not stop the others in the same file.
 
-**Complexity:** ACO is O(I · m · E) for I iterations and m ants (each ant visits at most V nodes and scans their neighbours), plus O(E) evaporation per iteration. Dijkstra is O((V + E) log V).
+**Complexity:** ACO is O(I · N · E) for I iterations and N ants (each ant visits at most V nodes and scans their neighbours), plus O(E) evaporation per iteration. Dijkstra is O((V + E) log V).
 
 ## 4. Results and comparison (≈ 1¼ pages)
 
-Parameters: 10 ants, 100 iterations, τ₀ = 1, Q = 100.
+Parameters: N = 10 ants, 100 iterations, τ₀ = 1, Q = 100.
 Scenario 1: α = 1.0, β = 2.0, ρ = 0.5. Scenario 2: α = 2.5, β = 1.0, ρ = 0.3.
 
 **Submitted run (from outputPS13.txt):**
@@ -101,7 +101,7 @@ Test case 3 (dead-end branch via Blood Bank and Mortuary, 0 → 5): Dijkstra 12;
 
 - **Minimum travel time:** Dijkstra always returns the optimum (14 and 16). ACO matched it in the submitted run, but only in about 80% of runs for test case 2. ACO gives no optimality guarantee.
 - **Several optimal paths exist:** TC1 has three 14-minute paths, TC2 has two 16-minute paths, so ACO may report a different path of equal cost.
-- **Convergence speed:** the graphs are tiny, so 10 ants usually hit the best path in iteration 1–2. Q = 100 is large against τ₀ = 1 (each ant adds about 6 units per edge), so the first iteration's paths dominate at once and the colony locks in within a few iterations. The remaining ~95 iterations add nothing.
+- **Convergence speed:** the graphs are tiny, so 10 ants usually hit the best path in iteration 1–2. Q = 100 is large against τ₀ = 1 (each ant adds Q / f_k ≈ 6–7 per edge), so the first iteration's paths dominate at once and the colony locks in within a few iterations. The remaining ~95 iterations add nothing.
 - **Why the colony settles on 17 minutes in TC2:** at node 4 the ant chooses between node 5 (2 min) and node 6 (4 min). The heuristic prefers node 5, giving 0→1→2→3→4→5→6 = 17. The reward difference between a 16- and 17-minute path (Q/16 vs Q/17) is too small to correct this, so the locally greedy route wins. The best-so-far record still keeps the 16-minute path when any ant finds it.
 - **Influence of β (heuristic):** high β (Scenario 1) makes ants greedy for short corridors. This gives reliable results on TC1 (200 / 200), but it never escapes the greedy trap on TC2 (0 / 200).
 - **Influence of α (pheromone):** high α (Scenario 2) makes ants follow whatever was reinforced first. Whichever route is reinforced first is amplified, so the colony sometimes locks onto the true optimum in TC2 (21 / 200) but sometimes onto a worse path in TC1 (188 / 200) and TC3 (169 / 200). It is less predictable than S1.
@@ -113,12 +113,12 @@ Test case 3 (dead-end branch via Blood Bank and Mortuary, 0 → 5): Dijkstra 12;
 **Alternate model: state-space search solved with A\*.**
 
 - State = current department; action = walk along a corridor; step cost = travel time; goal test = current department is the destination.
-- Heuristic h(n) = an admissible estimate of the remaining time, for example straight-line distance between departments divided by maximum walking speed (needs floor-plan coordinates). With h = 0 it reduces to uniform-cost search / Dijkstra.
+- A\* expands the node with the lowest f(n) = g(n) + h(n). h(n) = an admissible estimate of the remaining time, for example straight-line distance between departments divided by maximum walking speed (needs floor-plan coordinates). With h(n) = 0 it becomes Uniform Cost Search (Dijkstra).
 
 | Aspect | ACO (chosen) | A\* state-space search |
 |---|---|---|
 | Optimality | not guaranteed; can stagnate on a near-optimal path | guaranteed with an admissible heuristic |
-| Time | O(I · m · E), fixed cost of 1000 ant walks here | O((V + E) log V) worst case, usually far fewer expansions |
+| Time | O(I · N · E), fixed cost of 1000 ant walks here | O((V + E) log V) worst case, usually far fewer expansions |
 | Memory | O(E) pheromone table | O(V) open/closed lists |
 | Repeatability | stochastic, differs per run | deterministic |
 | Changing corridor times / blocked corridors | adapts gradually by evaporation and new deposits | must re-run the search |
