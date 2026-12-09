@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>designPS13 – copy sheet</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm 12mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11.6pt; line-height: 1.38; color: #111; margin: 0; }
+  .page { page-break-after: always; position: relative; min-height: 270mm; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 15pt; margin: 0 0 1mm; }
+  .sub { font-size: 10.5pt; color: #333; margin-bottom: 3mm; border-bottom: 1.2px solid #111; padding-bottom: 2mm; }
+  h2 { font-size: 12.8pt; margin: 3.4mm 0 1.4mm; border-bottom: 1px solid #999; }
+  ul { margin: 0 0 1mm 0; padding-left: 5mm; }
+  li { margin: 0.6mm 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 2mm; font-size: 10.8pt; }
+  th, td { border: 1px solid #222; padding: 1.1mm 1.8mm; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .f { font-family: "Times New Roman", serif; font-style: italic; font-size: 12.2pt; }
+  .opt { color: #8a8a8a; font-size: 8.5pt; border: 1px solid #bbb; border-radius: 2px; padding: 0 1mm; margin-left: 1mm; white-space: nowrap; }
+  .note { font-size: 9pt; color: #777; position: absolute; bottom: 0; right: 0; }
+  .tag { font-size: 9pt; color: #777; }
+  svg { display: block; margin: 1mm auto; }
+</style></head><body>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="page">
+<h1>Design Document – PS13: Smart Hospital Emergency Response Route Optimization Using ACO</h1>
+<div class="sub">Group: G157 &nbsp;·&nbsp; Course: AIMLCZG557 &nbsp;·&nbsp; Assignment 1 &nbsp;·&nbsp; Members: ____________________________</div>
+
+<h2>1. Problem modelling</h2>
+<ul>
+  <li>Hospital = <b>undirected weighted graph G = (V, E)</b>. Node = department, edge = corridor, weight w(u,v) = travel time in minutes (always &gt; 0).</li>
+  <li>Goal: a path from source s to destination d with <b>minimum total travel time</b>, no department repeated. s and d are entered at run time.</li>
+  <li>Data structures: adjacency dictionary <i>adj[u][v] = w</i> (both directions); pheromone dictionary keyed by the undirected edge (min(u,v), max(u,v)); min-heap (priority queue) for Dijkstra.</li>
+  <li>Heuristic desirability: <span class="f">η(u,v) = 1 / w(u,v)</span>.</li>
+</ul>
+
+<p class="tag" style="margin:1mm 0 0">Test case 1 graph (draw this by hand; bold = optimal path, 14 min):</p>
+<svg width="520" height="214" viewBox="0 0 520 214" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <g stroke="#222" stroke-width="1.6" fill="none">
+    <line x1="60" y1="120" x2="150" y2="38"/>
+    <line x1="60" y1="120" x2="215" y2="128"/>
+    <line x1="150" y1="38" x2="215" y2="128"/>
+    <line x1="150" y1="38" x2="330" y2="38"/>
+    <line x1="215" y1="128" x2="330" y2="38"/>
+    <line x1="215" y1="128" x2="335" y2="190"/>
+    <line x1="330" y1="38" x2="335" y2="190"/>
+    <line x1="330" y1="38" x2="455" y2="118"/>
+    <line x1="335" y1="190" x2="455" y2="118"/>
+  </g>
+  <g stroke="#111" stroke-width="4.6" fill="none">
+    <line x1="60" y1="120" x2="150" y2="38"/>
+    <line x1="150" y1="38" x2="215" y2="128"/>
+    <line x1="215" y1="128" x2="330" y2="38"/>
+    <line x1="330" y1="38" x2="335" y2="190"/>
+    <line x1="335" y1="190" x2="455" y2="118"/>
+  </g>
+  <g font-size="14" font-weight="bold" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke">
+    <text x="92" y="68">4</text>
+    <text x="126" y="132">6</text>
+    <text x="172" y="78">2</text>
+    <text x="236" y="30">5</text>
+    <text x="256" y="92">3</text>
+    <text x="262" y="170">7</text>
+    <text x="338" y="118">2</text>
+    <text x="408" y="68">6</text>
+    <text x="412" y="170">3</text>
+  </g>
+  <g fill="#fff" stroke="#111" stroke-width="2">
+    <circle cx="60" cy="120" r="19"/><circle cx="150" cy="38" r="19"/><circle cx="215" cy="128" r="19"/>
+    <circle cx="330" cy="38" r="19"/><circle cx="335" cy="190" r="19"/><circle cx="455" cy="118" r="19"/>
+  </g>
+  <g font-size="16" font-weight="bold" text-anchor="middle" fill="#111">
+    <text x="60" y="126">0</text><text x="150" y="44">1</text><text x="215" y="134">2</text>
+    <text x="330" y="44">3</text><text x="335" y="196">4</text><text x="455" y="124">5</text>
+  </g>
+  <g font-size="11.5" fill="#333">
+    <text x="12" y="150">Emergency</text>
+    <text x="86" y="13">Diagnostic Lab</text>
+    <text x="178" y="158">Pharmacy</text>
+    <text x="352" y="22">ICU</text>
+    <text x="362" y="206">Operation Theatre</text>
+    <text x="440" y="160">General Ward</text>
+  </g>
+</svg>
+
+<h2>2. PEAS analysis</h2>
+<table>
+  <tr><th style="width:24%">Element</th><th>Hospital emergency navigation agent</th></tr>
+  <tr><td><b>Performance measure</b></td><td>Minimum total travel time; route valid (reaches d, no repeated department, only real corridors); closeness to the Dijkstra optimum; iterations to converge; no crash on bad input</td></tr>
+  <tr><td><b>Environment</b></td><td>Hospital layout: departments, corridors, times, source, destination. Fully observable, deterministic, static, discrete; one decision maker (the colony); the agent's own search is stochastic</td></tr>
+  <tr><td><b>Actuators</b></td><td>Move an ant to a neighbouring department; deposit and evaporate pheromone; report the chosen route and time (screen and output file)</td></tr>
+  <tr><td><b>Sensors</b></td><td>Input-file reader; run-time source/destination entry; at each step: current node, unvisited neighbours, corridor time and pheromone on each outgoing corridor</td></tr>
+</table>
+<div class="note">page 1 / 4</div>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="page">
+<h2 style="margin-top:0">3. ACO design (Ant System)</h2>
+<ul>
+  <li><b>Initialise:</b> τ = τ₀ = 1.0 on every corridor; η = 1/w.</li>
+  <li><b>Each ant, each iteration:</b> start at s and mark it visited → allowed set = unvisited neighbours of the current node i → pick next node j with probability<br>
+    <span class="f" style="display:block;margin:1mm 0 1mm 8mm">p(i,j) = [τ(i,j)<sup>α</sup> · η(i,j)<sup>β</sup>] / Σ<sub>k allowed</sub> [τ(i,k)<sup>α</sup> · η(i,k)<sup>β</sup>]</span>
+    → stop when j = d (success) or when the allowed set is empty (<b>dead end</b>: ant discarded).</li>
+  <li><b>Pheromone update (end of iteration):</b> evaporation on all edges <span class="f">τ ← (1 − ρ)·τ</span>; every successful ant k then adds <span class="f">Q / L<sub>k</sub></span> on each edge of its path (L<sub>k</sub> = its total travel time). Dead-end ants deposit nothing.</li>
+  <li><b>Tracking:</b> best path so far and the iteration it was first found; mean ant travel time per iteration; most-followed path (colony converged = iteration after which it stops changing).</li>
+  <li><b>Reference:</b> Dijkstra with a min-heap gives the true optimum; ties broken by node order (repeatable). All equally short paths are listed.</li>
+  <li><b>Complexity:</b> ACO O(I · m · E) for I iterations, m ants (+ O(E) evaporation per iteration). Dijkstra O((V + E) log V).</li>
+  <li><b>Reproducibility:</b> fixed seed 42 for the main run; reliability study uses seeds 0–199.</li>
+</ul>
+
+<h2>Error handling</h2>
+<table>
+  <tr><th style="width:52%">Problem</th><th>Handling</th></tr>
+  <tr><td>Invalid or undeclared node id</td><td>test case rejected, message with line number</td></tr>
+  <tr><td>Zero or negative travel time</td><td>rejected, line number</td></tr>
+  <tr><td>Malformed edge, non-numeric time, duplicate edge, self-loop, no corridors</td><td>rejected with message</td></tr>
+  <tr><td>Invalid source/destination typed by user</td><td>re-prompted, 3 attempts</td></tr>
+  <tr><td>Source and destination disconnected</td><td>found by Dijkstra before ACO: "no route exists"</td></tr>
+  <tr><td>Ant reaches a dead end</td><td>ant discarded, no pheromone, counted in output</td></tr>
+  <tr><td>Missing input file</td><td>message, no crash</td></tr>
+</table>
+<p style="margin:1mm 0">One bad test case does not stop the others in the same file. Test cases 4–11 of <i>inputPS13.txt</i> exercise each row above.</p>
+
+<h2>Test cases used</h2>
+<ul>
+  <li>TC1, TC2: the two sample hospitals (0→5 and 0→6).</li>
+  <li>TC3: valid graph with a dead-end branch (Blood Bank – Mortuary), 0→5.</li>
+  <li>TC4–TC11: disconnected, zero/negative time, invalid id, undeclared node, malformed line, duplicate edge, self-loop, bad destination, no corridors.</li>
+</ul>
+<div class="note">page 2 / 4</div>
+</div>
+
+<!-- ================= PAGE 3 ================= -->
+<div class="page">
+<h2 style="margin-top:0">4. Results and comparison with Dijkstra</h2>
+<p style="margin:0 0 1mm">10 ants, 100 iterations, τ₀ = 1, Q = 100. <b>S1:</b> α = 1, β = 2, ρ = 0.5. <b>S2:</b> α = 2.5, β = 1, ρ = 0.3.</p>
+
+<p style="margin:2mm 0 0"><b>(a) Submitted run (seed 42, from outputPS13.txt)</b></p>
+<table>
+  <tr><th>Test case</th><th>Dijkstra</th><th>ACO S1: best (found at)</th><th>ACO S2: best (found at)</th><th>Colony finally follows (S1 / S2)</th></tr>
+  <tr><td>1 (0→5)</td><td>14</td><td>14 (iter 1)</td><td>14 (iter 1)</td><td>14-min path / 14-min path</td></tr>
+  <tr><td>2 (0→6)</td><td>16</td><td>16 (iter 1)</td><td>16 (iter 1)</td><td><b>17</b>-min path / <b>17</b>-min path</td></tr>
+  <tr><td>3 (0→5, dead ends)</td><td>12</td><td>12 (iter 1)</td><td>12 (iter 1)</td><td>12 / 12; dead-end ants 13 / 6 of 1000</td></tr>
+</table>
+<p style="margin:0 0 1mm">Mean ant time, iteration 1 → 5: TC1 S1 15.2 → 14.0, S2 15.1 → 14.0. TC2 S1 18.6 → 17.5, S2 18.5 → 17.0.</p>
+<p style="margin:0 0 1mm">Ties: TC1 has three 14-min optimal paths, TC2 has two 16-min paths, so an ACO path different from Dijkstra's but equally long is still optimal.</p>
+
+<p style="margin:3mm 0 0"><b>(b) Reliability over 200 runs (seeds 0–199)</b></p>
+<table>
+  <tr><th>Test case</th><th>Scenario</th><th>Best path is optimal</th><th>Colony ends on optimal path</th></tr>
+  <tr><td rowspan="2">1</td><td>S1</td><td>200 / 200</td><td>200 / 200</td></tr>
+  <tr><td>S2</td><td>199 / 200</td><td>188 / 200</td></tr>
+  <tr><td rowspan="2">2</td><td>S1</td><td>163 / 200</td><td>0 / 200</td></tr>
+  <tr><td>S2</td><td>160 / 200</td><td>21 / 200</td></tr>
+  <tr><td rowspan="2">3</td><td>S1</td><td>198 / 200</td><td>198 / 200</td></tr>
+  <tr><td>S2</td><td>182 / 200</td><td>169 / 200</td></tr>
+</table>
+
+<h2>Analysis</h2>
+<ul>
+  <li><b>Minimum travel time:</b> Dijkstra always gives the optimum (14, 16, 12). ACO matched it in the submitted run, but on TC2 only about 80% of runs (163 and 160 of 200). ACO gives no optimality guarantee.</li>
+  <li><b>Convergence speed:</b> best path found in iteration 1–2. Q = 100 is large against τ₀ = 1 (one ant adds Q/L ≈ 6–7 per edge), so the first paths dominate at once and the colony locks in within 2–3 iterations; the other ~95 iterations add nothing (premature convergence).</li>
+</ul>
+<div class="note">page 3 / 4</div>
+</div>
+
+<!-- ================= PAGE 4 ================= -->
+<div class="page">
+<ul style="margin-top:0">
+  <li><b>Why the colony settles on 17 min in TC2:</b> at node 4 the ant chooses between node 5 (2 min) and node 6 (4 min). The heuristic prefers 5, giving 0→1→2→3→4→5→6 = 17. The reward difference Q/16 vs Q/17 is too small to correct this. The best-so-far record still keeps the 16-min path.</li>
+  <li><b>Influence of β:</b> high β (S1) makes ants greedy for short corridors: perfect on TC1 (200/200) but the colony never escapes the greedy trap on TC2 (0/200).</li>
+  <li><b>Influence of α:</b> high α (S2) amplifies whichever route was reinforced first. The colony sometimes locks onto the optimum in TC2 (21/200) but sometimes onto a worse path in TC1 (188/200) and TC3 (169/200). Less predictable than S1.</li>
+  <li><b>Influence of ρ:</b> ρ = 0.5 forgets old trails quickly; ρ = 0.3 keeps them longer, which strengthens the lock-in of high α. Neither is enough to stop stagnation because the deposit is so large.</li>
+  <li><b>Does ACO reach the optimum?</b> Usually, not always. <span class="opt">optional</span> Improvements: elitist ant, MAX-MIN Ant System (bounds on τ), smaller Q.</li>
+  <li><b>Overall:</b> on a small static graph Dijkstra is faster, exact and deterministic. ACO pays off on large or changing networks, where pheromone adapts without a restart.</li>
+</ul>
+
+<h2>5. Alternate model and performance implications</h2>
+<p style="margin:0 0 1mm"><b>State-space search with A*.</b> State = current department; action = walk along a corridor; step cost = travel time; goal test = state is the destination. Heuristic h(n) = straight-line distance ÷ maximum walking speed (admissible; needs floor-plan coordinates). With h = 0 it becomes uniform-cost search = Dijkstra.</p>
+<table>
+  <tr><th style="width:22%">Aspect</th><th>ACO (chosen)</th><th>A* state-space search</th></tr>
+  <tr><td>Optimality</td><td>not guaranteed; can stagnate</td><td>guaranteed (admissible h)</td></tr>
+  <tr><td>Time</td><td>O(I·m·E): 1000 ant walks here</td><td>O((V+E) log V) worst case, usually fewer expansions</td></tr>
+  <tr><td>Memory</td><td>O(E) pheromone table</td><td>O(V) open / closed lists</td></tr>
+  <tr><td>Repeatable</td><td>stochastic (seed needed)</td><td>deterministic</td></tr>
+  <tr><td>Corridor times change or a corridor is blocked</td><td>adapts through evaporation and new deposits</td><td>must re-run the search</td></tr>
+  <tr><td>Extra data</td><td>none</td><td>coordinates for h</td></tr>
+</table>
+<p style="margin:1mm 0"><b>Implication:</b> for this small, static hospital, A* would be faster and always optimal. ACO costs more computation and may be slightly sub-optimal, but suits a dynamic or much larger network and yields several good alternative routes.</p>
+<div class="note">page 4 / 4</div>
+</div>
+
+</body></html>
