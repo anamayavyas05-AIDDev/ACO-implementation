@@ -1,26 +1,17 @@
-# =====================================================================
-# inputPS13.txt - Smart Hospital Emergency Response Route Optimization
-# Format:
-#   TESTCASE <name>
-#   DEPARTMENTS            -> one line per department: <id>, <name>
-#   CORRIDORS              -> one line per corridor:   <u>-<v>, <minutes>
-#   SOURCE: <id>
-#   DESTINATION: <id>
-#   END
-# Lines starting with '#' are comments. SEED is optional.
-# =====================================================================
-SEED: 42
+# PS13 - Smart Hospital Emergency Response Route Optimization Using ACO
+# Format: NODES lines are "<node id>, <department>"
+#         EDGES lines are "<node id>-<node id>, <travel time in minutes>"
+#         SOURCE / DESTINATION are defaults; the program prompts for them.
 
-# ---------------- Test case 1 (sample from the problem statement) ----
-TESTCASE 1
-DEPARTMENTS
+TEST CASE 1
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 2, Pharmacy
 3, Intensive Care Unit
 4, Operation Theatre
 5, General Ward
-CORRIDORS
+EDGES
 0-1, 4
 0-2, 6
 1-2, 2
@@ -32,11 +23,9 @@ CORRIDORS
 4-5, 3
 SOURCE: 0
 DESTINATION: 5
-END
 
-# ---------------- Test case 2 (sample from the problem statement) ----
-TESTCASE 2
-DEPARTMENTS
+TEST CASE 2
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 2, Pharmacy
@@ -44,7 +33,7 @@ DEPARTMENTS
 4, Operation Theatre
 5, General Ward
 6, Radiology Department
-CORRIDORS
+EDGES
 0-1, 3
 0-2, 7
 1-2, 2
@@ -59,13 +48,15 @@ CORRIDORS
 1-6, 15
 SOURCE: 0
 DESTINATION: 6
-END
+# ---------------------------------------------------------------------
+# Test cases 3-11 exercise the required error handling. Each one is
+# reported on its own; an error in one case does not stop the others.
+# ---------------------------------------------------------------------
 
-# ---------------- Test case 3: valid graph with dead-end branches ----
+TEST CASE 3 - valid graph with a dead-end branch
 # Blood Bank (6) and Mortuary (7) form a cheap side branch with no exit,
 # so some ants get stuck there (dead-end handling).
-TESTCASE 3
-DEPARTMENTS
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 2, Pharmacy
@@ -74,7 +65,7 @@ DEPARTMENTS
 5, General Ward
 6, Blood Bank
 7, Mortuary
-CORRIDORS
+EDGES
 0-1, 2
 0-6, 1
 6-7, 1
@@ -86,78 +77,105 @@ CORRIDORS
 4-5, 1
 SOURCE: 0
 DESTINATION: 5
-END
 
-# ---------------- Test case 4: disconnected source-destination -------
-TESTCASE 4
-DEPARTMENTS
+TEST CASE 4 - disconnected source and destination
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 2, Pharmacy
 3, Isolation Ward
 4, Quarantine Unit
-CORRIDORS
+EDGES
 0-1, 3
 1-2, 4
 3-4, 2
 SOURCE: 0
 DESTINATION: 4
-END
 
-# ---------------- Test case 5: zero and negative travel times --------
-TESTCASE 5
-DEPARTMENTS
+TEST CASE 5 - zero and negative travel times
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 2, Pharmacy
 3, Intensive Care Unit
-CORRIDORS
+EDGES
 0-1, 4
 1-2, 0
 2-3, -3
 0-3, 9
 SOURCE: 0
 DESTINATION: 3
-END
 
-# ---------------- Test case 6: invalid node identifiers --------------
-TESTCASE 6
-DEPARTMENTS
+TEST CASE 6 - invalid node identifiers
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 X, Pharmacy
-CORRIDORS
+EDGES
 0-1, 4
-1-9, 5
-0-A, 2
 SOURCE: 0
 DESTINATION: 1
-END
 
-# ---------------- Test case 7: malformed corridor lines --------------
-TESTCASE 7
-DEPARTMENTS
+TEST CASE 7 - edge uses an undeclared node
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 2, Pharmacy
-CORRIDORS
-0-1
-1-2, fast
-2-0, 5
-0-2, 6
+EDGES
+0-1, 4
+1-9, 5
 SOURCE: 0
 DESTINATION: 2
-END
 
-# ---------------- Test case 8: source/destination not in the graph ---
-TESTCASE 8
-DEPARTMENTS
+TEST CASE 8 - malformed corridor lines
+NODES
 0, Emergency Department
 1, Diagnostic Laboratory
 2, Pharmacy
-CORRIDORS
+EDGES
+0-1
+1-2, fast
+SOURCE: 0
+DESTINATION: 2
+
+TEST CASE 9 - duplicate corridor
+NODES
+0, Emergency Department
+1, Diagnostic Laboratory
+2, Pharmacy
+EDGES
+0-1, 4
+1-0, 4
+1-2, 2
+SOURCE: 0
+DESTINATION: 2
+
+TEST CASE 9b - self-loop corridor
+NODES
+0, Emergency Department
+1, Diagnostic Laboratory
+2, Pharmacy
+EDGES
+0-1, 4
+2-2, 3
+SOURCE: 0
+DESTINATION: 2
+
+TEST CASE 10 - destination not in the hospital
+NODES
+0, Emergency Department
+1, Diagnostic Laboratory
+2, Pharmacy
+EDGES
 0-1, 4
 1-2, 2
 SOURCE: 0
 DESTINATION: 10
-END
+
+TEST CASE 11 - no corridors at all
+NODES
+0, Emergency Department
+1, Diagnostic Laboratory
+EDGES
+SOURCE: 0
+DESTINATION: 1
